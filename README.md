@@ -1,128 +1,117 @@
-# Expense Project – GitOps Deployment on AWS EKS using Argo CD
+# 🚀 Expense Application – End-to-End CI/CD & GitOps on AWS EKS
 
-## 1. Project Overview
+<p align="center">
+  **Automated application deployment using Jenkins, Amazon ECR, Helm, Argo CD and Amazon EKS**
+</p>
 
-This project demonstrates an end-to-end GitOps deployment of the Expense application on Amazon EKS using:
+<p align="center">
+  ![AWS](https://img.shields.io/badge/AWS-Cloud-orange?logo=amazonaws)
+  ![EKS](https://img.shields.io/badge/Amazon-EKS-FF9900?logo=amazoneks)
+  ![Docker](https://img.shields.io/badge/Docker-Containerization-2496ED?logo=docker)
+  ![Jenkins](https://img.shields.io/badge/Jenkins-CI-D24939?logo=jenkins)
+  ![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-326CE5?logo=kubernetes)
+  ![Helm](https://img.shields.io/badge/Helm-Package_Manager-0F1689?logo=helm)
+  ![Argo CD](https://img.shields.io/badge/Argo_CD-GitOps-EF7B4D?logo=argo)
+  ![GitHub](https://img.shields.io/badge/GitHub-Source_Control-181717?logo=github)
+</p>
 
-- **AWS EKS** – Kubernetes container orchestration
-- **Amazon ECR** – Docker image registry
-- **Helm** – Kubernetes application packaging
-- **Argo CD** – GitOps continuous delivery
-- **GitHub** – Source code and GitOps configuration
-- **Jenkins** – Continuous integration (build, test, and push images)
+---
 
-The deployment uses separate Git repositories for the backend, frontend, and central GitOps configuration.
+## 📌 1. Project Overview
 
-## 2. Architecture
+This project demonstrates an end-to-end CI/CD and GitOps implementation for deploying a containerized Expense application on AWS Elastic Kubernetes Service (EKS).
 
-```text
-              Developer
-                  |
-                  v
-          Application GitHub
-           /             \
-          v               v
-      Backend           Frontend
-          |               |
-          +-------+-------+
-                  |
-                  v
-               Jenkins
-                  |
-          Build and Test
-                  |
-                  v
-          Push Docker Images
-                  |
-                  v
-             Amazon ECR
-                  |
-                  v
-       Update Helm Image Tags
-                  |
-                  v
-        GitOps GitHub Repository
-                  |
-                  v
-                Argo CD
-                  |
-             App of Apps
-              /       \
-             v         v
-          Backend   Frontend
-          Helm       Helm
-             \         /
-              \       /
-                  v
-              AWS EKS
-              Namespace:
-                expense
+Jenkins automates application build, testing and Docker image publishing. Argo CD continuously monitors the GitOps repository and deploys application changes to EKS using Helm charts.
+
+### Key objectives
+
+- Automate application build and testing.
+- Build and publish Docker images to Amazon ECR.
+- Implement GitOps-based continuous delivery.
+- Manage Kubernetes deployments using Helm.
+- Use Argo CD App-of-Apps to manage multiple applications.
+- Deploy backend and frontend independently.
+- Monitor application health and deployment status.
+
+## 🏗️ 2. Architecture
+
+```mermaid
+flowchart TD
+    A[Developer] --> B[Application GitHub Repositories]
+    B --> C[Jenkins CI Pipeline]
+    C --> D[Build and Test]
+    D --> E[Docker Image Build]
+    E --> F[Amazon ECR]
+    C --> G[Update Helm Image Tag]
+    G --> H[GitOps GitHub Repository]
+    H --> I[Argo CD]
+    I --> J[Parent Application]
+    J --> K[Backend Application]
+    J --> L[Frontend Application]
+    K --> M[Helm Chart]
+    L --> N[Helm Chart]
+    M --> O[Amazon EKS]
+    N --> O
+    O --> P[Expense Namespace]
 ```
 
-### GitOps deployment flow
+### CI and CD responsibilities
 
-1. Developer pushes application code to GitHub.
-2. Jenkins checks out the source code.
-3. Jenkins builds and tests the application.
-4. Jenkins builds Docker images.
-5. Jenkins pushes images to Amazon ECR.
-6. Jenkins updates the image tag in the Helm values file in Git.
-7. Argo CD detects the Git change.
-8. Argo CD synchronizes the Helm chart with EKS.
-9. Kubernetes deploys the updated application.
-
-**Important:** Jenkins handles CI and image publishing. Argo CD handles CD and Kubernetes deployment. Jenkins does not need to run `kubectl apply` for application deployment.
-
-## 3. AWS Environment
-
-| Component | Configuration |
+| CI – Jenkins | CD – Argo CD |
 |---|---|
-| Cloud provider | AWS |
-| Region | us-east-1 |
-| EKS cluster | expense |
-| Kubernetes namespace | expense |
-| Container registry | Amazon ECR |
-| Backend ECR repository | expense-backend |
-| Frontend ECR repository | expense-frontend |
-| Git provider | GitHub |
-| Deployment tool | Argo CD |
-| Package manager | Helm |
+| Checkout source code | Monitor GitOps repository |
+| Build application | Detect Git changes |
+| Run tests | Render Helm charts |
+| Build Docker image | Synchronize Kubernetes resources |
+| Push image to ECR | Deploy application to EKS |
+| Update image tag in Git | Monitor application health |
 
-## 4. GitHub Repository Structure
+**Design principle:** Git is the source of truth for the desired application deployment state.
 
-### Central GitOps repository
+## 🛠️ 3. Technology Stack
 
-Repository:
+| Technology | Purpose |
+|---|---|
+| AWS EC2 | Jenkins host / administration |
+| AWS EKS | Kubernetes cluster |
+| Amazon ECR | Docker image registry |
+| IAM | AWS permissions |
+| Jenkins | Continuous Integration |
+| Docker | Containerization |
+| GitHub | Source code and GitOps |
+| Helm | Kubernetes packaging |
+| Argo CD | Continuous Delivery / GitOps |
+| Kubernetes | Container orchestration |
 
-`https://github.com/narayana6/backend-frontend-agrocd-com.git`
+## ☁️ 4. AWS Environment
 
-```text
-backend-frontend-agrocd-com/
-|
-├── README.md
-|
-└── apps/
-    ├── backend.yaml
-    └── frontend.yaml
-```
+| Configuration | Value |
+|---|---|
+| AWS Region | us-east-1 |
+| EKS Cluster | expense |
+| Kubernetes Namespace | expense |
+| Backend ECR | expense-backend |
+| Frontend ECR | expense-frontend |
+| Container Registry | Amazon ECR |
+| Deployment Tool | Argo CD |
 
-This repository contains the parent Application configuration and child Argo CD Application definitions.
+## 📂 5. GitHub Repository Structure
 
-### Backend repository
+The project uses three separate Git repositories.
 
-Repository:
+### Repository 1 – Backend Application
 
-`https://github.com/narayana6/backend-argocd.git`
+[backend-argocd](https://github.com/narayana6/backend-argocd)
 
 ```text
 backend-argocd/
-|
 ├── Dockerfile
 ├── Jenkinsfile
-├── index.js
 ├── package.json
+├── index.js
 ├── TransactionService.js
-|
+├── DbConfig.js
+├── schema/
 └── helm/
     ├── Chart.yaml
     ├── values.yaml
@@ -133,31 +122,41 @@ backend-argocd/
         └── service.yaml
 ```
 
-### Frontend repository
+### Repository 2 – Frontend Application
 
-Repository:
+[frontend-argocd](https://github.com/narayana6/frontend-argocd)
 
-`https://github.com/narayana6/frontend-argocd.git`
+Contains frontend application source code, Dockerfile, Jenkins pipeline and Helm deployment configuration.
 
-The frontend repository contains its application source code and Helm chart.
-
-Expected Helm chart path:
+Expected Helm structure:
 
 ```text
 frontend-argocd/
-|
 ├── Dockerfile
 ├── Jenkinsfile
-|
 └── helm/
     ├── Chart.yaml
     ├── values.yaml
     └── templates/
 ```
 
-## 5. Prerequisites
+### Repository 3 – Central GitOps Repository
 
-Install or configure the following:
+[backend-frontend-agrocd-com](https://github.com/narayana6/backend-frontend-agrocd-com)
+
+```text
+backend-frontend-agrocd-com/
+├── README.md
+└── apps/
+    ├── backend.yaml
+    └── frontend.yaml
+```
+
+This repository contains the Argo CD child Application definitions and central GitOps documentation.
+
+## ⚙️ 6. Prerequisites
+
+Install the following tools:
 
 - AWS CLI
 - kubectl
@@ -168,7 +167,7 @@ Install or configure the following:
 - Jenkins
 - Argo CD
 
-Verify the tools:
+Verify installations:
 
 ```bash
 aws --version
@@ -179,13 +178,13 @@ docker --version
 git --version
 ```
 
-Configure AWS credentials and verify the account:
+Verify AWS identity:
 
 ```bash
 aws sts get-caller-identity
 ```
 
-Configure EKS access:
+Configure Kubernetes access:
 
 ```bash
 aws eks update-kubeconfig \
@@ -193,15 +192,15 @@ aws eks update-kubeconfig \
   --name expense
 ```
 
-Verify cluster access:
+Verify cluster:
 
 ```bash
 kubectl get nodes
 ```
 
-## 6. Install Argo CD
+## 🔧 7. Argo CD Installation
 
-Create the namespace:
+Create namespace:
 
 ```bash
 kubectl create namespace argocd
@@ -215,17 +214,15 @@ kubectl apply -n argocd \
   -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 ```
 
-Verify installation:
+Verify:
 
 ```bash
 kubectl get pods -n argocd
 ```
 
-Wait until the Argo CD pods are running.
+### Access Argo CD UI
 
-## 7. Access Argo CD UI
-
-Use port forwarding:
+Start port forwarding:
 
 ```bash
 kubectl port-forward svc/argocd-server \
@@ -234,11 +231,9 @@ kubectl port-forward svc/argocd-server \
 
 Open:
 
-```text
-https://localhost:8080
-```
+`https://localhost:8080`
 
-Retrieve the initial admin password:
+Get initial admin password:
 
 ```bash
 kubectl get secret argocd-initial-admin-secret \
@@ -246,112 +241,34 @@ kubectl get secret argocd-initial-admin-secret \
   -o jsonpath="{.data.password}" | base64 -d
 ```
 
-Login:
+Login using username `admin` and the retrieved password. Change the initial password after login.
+
+## 🔗 8. App-of-Apps Pattern
+
+This project uses the Argo CD App-of-Apps pattern.
+
+The parent Application monitors the central GitOps repository and automatically discovers child Application manifests under the `apps` directory.
 
 ```text
-Username: admin
-Password: <retrieved-password>
+                expense-parent
+                      |
+             Central GitOps Repo
+                      |
+                    apps/
+                  /       \
+                 /         \
+       expense-backend   expense-frontend
+              |                 |
+         Backend Helm       Frontend Helm
+              |                 |
+              +--------+--------+
+                       |
+                    AWS EKS
+                       |
+                 expense namespace
 ```
 
-Change the initial password after login.
-
-## 8. Configure GitHub Repositories
-
-Argo CD must be able to access the following repositories:
-
-1. Central GitOps repository
-2. Backend application repository
-3. Frontend application repository
-
-Public repositories can be accessed without credentials.
-
-For private repositories, configure repository authentication in Argo CD using the UI or CLI.
-
-Do not commit GitHub Personal Access Tokens or passwords into Git.
-
-## 9. Configure Backend Application
-
-The backend child Application is stored in:
-
-```text
-apps/backend.yaml
-```
-
-Example configuration:
-
-```yaml
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: expense-backend
-  namespace: argocd
-spec:
-  project: default
-
-  source:
-    repoURL: https://github.com/narayana6/backend-argocd.git
-    targetRevision: main
-    path: helm
-    helm:
-      valueFiles:
-        - values.yaml
-
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: expense
-
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
-```
-
-## 10. Configure Frontend Application
-
-The frontend child Application is stored in:
-
-```text
-apps/frontend.yaml
-```
-
-Example configuration:
-
-```yaml
-apiVersion: argoproj.io/v1alpha1
-kind: Application
-metadata:
-  name: expense-frontend
-  namespace: argocd
-spec:
-  project: default
-
-  source:
-    repoURL: https://github.com/narayana6/frontend-argocd.git
-    targetRevision: main
-    path: helm
-    helm:
-      valueFiles:
-        - values.yaml
-
-  destination:
-    server: https://kubernetes.default.svc
-    namespace: expense
-
-  syncPolicy:
-    automated:
-      prune: true
-      selfHeal: true
-    syncOptions:
-      - CreateNamespace=true
-```
-
-Ensure that both Helm charts and their referenced values files exist in the specified repositories.
-
-## 11. Configure Parent Application – App of Apps
-
-The parent Application manages the backend and frontend child Applications.
+### Parent Application configuration
 
 Example `expense-parent.yaml`:
 
@@ -363,68 +280,32 @@ metadata:
   namespace: argocd
 spec:
   project: default
-
   source:
     repoURL: https://github.com/narayana6/backend-frontend-agrocd-com.git
     targetRevision: main
     path: apps
     directory:
       recurse: true
-
   destination:
     server: https://kubernetes.default.svc
     namespace: argocd
-
   syncPolicy:
     automated:
       prune: true
       selfHeal: true
 ```
 
-Apply the parent Application:
+Apply the parent:
 
 ```bash
 kubectl apply -f expense-parent.yaml
 ```
 
-Argo CD discovers the child Application manifests in the `apps/` directory and manages them.
+The parent Application manages the child Applications. Each child points to its own application repository and Helm chart.
 
-## 12. Verify Argo CD Applications
+## 📦 9. Helm Configuration
 
-List all Applications:
-
-```bash
-kubectl get applications -n argocd
-```
-
-Expected Applications:
-
-```text
-NAME               SYNC STATUS   HEALTH STATUS
-expense-backend    Synced        Healthy
-expense-frontend   Synced        Healthy
-expense-parent     Synced        Healthy
-```
-
-Check an individual Application:
-
-```bash
-kubectl describe application expense-backend -n argocd
-```
-
-```bash
-kubectl describe application expense-frontend -n argocd
-```
-
-## 13. Configure Helm Image Version
-
-Backend values file:
-
-```text
-backend-argocd/helm/values.yaml
-```
-
-Example:
+Example backend `helm/values.yaml`:
 
 ```yaml
 deployment:
@@ -432,19 +313,25 @@ deployment:
   replicas: 2
 ```
 
-Frontend values file:
+The image version must match an existing tag in the backend ECR repository.
 
-```text
-frontend-argocd/helm/values.yaml
+The frontend uses its own image repository and image tag. Do not assume both repositories have identical tags.
+
+Helm commands for local validation:
+
+```bash
+helm lint helm/
 ```
 
-Set its image version to a tag that actually exists in the frontend ECR repository.
+```bash
+helm template expense-backend helm/
+```
 
-The image repository and tag must match the image published by Jenkins.
+These commands validate and render the chart locally. Argo CD performs the actual deployment.
 
-## 14. Verify ECR Images
+## 🐳 10. Amazon ECR Image Verification
 
-Backend:
+Verify backend image tags:
 
 ```bash
 aws ecr describe-images \
@@ -454,7 +341,7 @@ aws ecr describe-images \
   --output table
 ```
 
-Frontend:
+Verify frontend image tags:
 
 ```bash
 aws ecr describe-images \
@@ -464,17 +351,79 @@ aws ecr describe-images \
   --output table
 ```
 
-Verify that the EKS worker node IAM role has permission to pull images from ECR.
+Ensure that EKS worker node IAM roles have permission to pull images from ECR.
 
-## 15. Verify Kubernetes Deployment
+## 🔄 11. Jenkins CI Pipeline
 
-Check namespace:
+The Jenkins pipeline is responsible for:
 
-```bash
-kubectl get namespace expense
+1. Checking out the application source code.
+2. Installing application dependencies.
+3. Running tests.
+4. Building the Docker image.
+5. Authenticating with Amazon ECR.
+6. Pushing the image to ECR.
+7. Updating the image version in the GitOps configuration.
+
+Example CI flow:
+
+```text
+GitHub Source Code
+        |
+        v
+Jenkins Pipeline
+        |
+        v
+Checkout
+        |
+        v
+Build and Test
+        |
+        v
+Docker Build
+        |
+        v
+Amazon ECR Push
+        |
+        v
+Update Helm Values
+        |
+        v
+GitHub GitOps Repository
 ```
 
-Check all resources:
+Use Jenkins credentials or IAM roles securely. Do not hardcode AWS access keys or GitHub tokens in Jenkinsfiles.
+
+## 🚀 12. Argo CD Continuous Delivery
+
+After Jenkins updates the desired image tag in Git, Argo CD detects the repository change.
+
+Argo CD then:
+
+- Retrieves the latest Git revision.
+- Renders the Helm chart.
+- Compares desired and live Kubernetes resources.
+- Synchronizes changes to EKS.
+- Monitors application health.
+
+With automated sync enabled, a manual `kubectl apply` is not required for normal GitOps deployments.
+
+## 🔍 13. Deployment Verification
+
+List Argo CD Applications:
+
+```bash
+kubectl get applications -n argocd
+```
+
+Inspect individual applications:
+
+```bash
+kubectl describe application expense-backend -n argocd
+kubectl describe application expense-frontend -n argocd
+```
+
+Check Kubernetes workloads:
 
 ```bash
 kubectl get all -n expense
@@ -495,216 +444,185 @@ kubectl get deployments -n expense
 Check services:
 
 ```bash
-kubectl get services -n expense
+kubectl get svc -n expense
 ```
 
-Check Horizontal Pod Autoscalers:
+Check HPA:
 
 ```bash
 kubectl get hpa -n expense
 ```
 
-Check pod logs:
+Check application logs:
 
 ```bash
 kubectl logs <pod-name> -n expense
 ```
 
-## 16. Troubleshooting
+### Expected Argo CD state
 
-### A. ImagePullBackOff
+| Application | Sync | Health |
+|---|---|---|
+| expense-parent | Synced | Healthy |
+| expense-backend | Synced | Healthy |
+| expense-frontend | Synced | Healthy |
 
-Check the pod events:
+These are the target states, not a claim that every workload is currently healthy.
+
+## 🧰 14. Troubleshooting
+
+### ImagePullBackOff
 
 ```bash
 kubectl describe pod <pod-name> -n expense
 ```
 
-Check ECR image tags:
+Possible causes:
 
-```bash
-aws ecr describe-images \
-  --repository-name expense-backend \
-  --region us-east-1
-```
-
-Common causes:
-
+- Incorrect ECR repository.
 - Image tag does not exist.
-- Incorrect ECR repository name.
 - Incorrect image URL.
 - EKS node IAM role lacks ECR pull permissions.
 
-### B. Argo CD OutOfSync
-
-Check:
+### Argo CD OutOfSync
 
 ```bash
 kubectl get applications -n argocd
 ```
 
-Describe the Application:
+Check repository URL, branch, Helm path, values file and sync conditions.
 
-```bash
-kubectl describe application expense-frontend -n argocd
-```
-
-Check:
-
-- Git repository URL.
-- Branch name.
-- Helm chart path.
-- Values file name.
-- Manifest differences.
-- Sync errors.
-
-### C. TargetGroupBinding CRD Missing
-
-If the frontend chart creates a TargetGroupBinding resource, verify the CRD:
+### TargetGroupBinding CRD Missing
 
 ```bash
 kubectl get crd targetgroupbindings.elbv2.k8s.aws
 ```
 
-Check the AWS Load Balancer Controller:
+Check AWS Load Balancer Controller:
 
 ```bash
 kubectl get pods -n kube-system | grep aws-load-balancer
 ```
 
-Install and configure the AWS Load Balancer Controller and its CRDs before deploying resources that depend on them.
+Install and configure the controller and its CRDs before deploying resources that depend on TargetGroupBinding.
 
-### D. Backend HPA Degraded
-
-Check:
+### HPA Degraded
 
 ```bash
 kubectl describe hpa backend -n expense
 ```
 
-Verify metrics-server:
+Check metrics-server and Deployment resource requests:
 
 ```bash
 kubectl get pods -n kube-system | grep metrics-server
 ```
 
-Check resource requests and limits in the backend Deployment.
-
-### E. Repository Authentication Failed
-
-Verify the repository URL and GitHub repository permissions.
-
-For private repositories, configure credentials in Argo CD.
-
-## 17. GitOps Continuous Delivery Test
-
-Perform a test to confirm automatic deployment.
-
-1. Change the backend image tag in `helm/values.yaml`.
-2. Commit and push the change to the backend Git repository.
-3. Wait for Argo CD to detect the new Git revision.
-4. Check the backend Application sync status.
-5. Verify that Kubernetes creates the updated Deployment/Pods.
-6. Confirm that the new pods are running.
-
-Example:
+### Pod Status
 
 ```bash
-git add helm/values.yaml
-
-git commit -m "Update backend image version"
-
-git push origin main
+kubectl get pods -n expense
+kubectl describe pod <pod-name> -n expense
+kubectl logs <pod-name> -n expense
 ```
 
-Verify:
+## 📸 15. Project Screenshots
 
-```bash
-kubectl get applications -n argocd
+Add actual screenshots to a `screenshots/` directory and link them here.
 
-kubectl get pods -n expense -w
+Suggested screenshots:
+
+| Screenshot | What it demonstrates |
+|---|---|
+| `argocd-apps.png` | Parent and child Applications |
+| `argocd-backend.png` | Backend sync and health |
+| `argocd-frontend.png` | Frontend sync and health |
+| `jenkins-pipeline.png` | Successful Jenkins build |
+| `ecr-images.png` | Images and tags in ECR |
+| `eks-workloads.png` | Running EKS workloads |
+
+Example Markdown:
+
+```markdown
+![Argo CD Applications](screenshots/argocd-apps.png)
 ```
 
-## 18. Useful Argo CD Commands
+Only add genuine screenshots from your own environment.
 
-```bash
-# List applications
-kubectl get applications -n argocd
+## 🎯 16. Key Learning Outcomes
 
-# Get parent application
-kubectl get application expense-parent -n argocd
+Through this project, I practiced:
 
-# Describe backend application
-kubectl describe application expense-backend -n argocd
+- AWS EKS cluster administration.
+- IAM permissions and ECR integration.
+- Docker image creation and publishing.
+- Jenkins CI pipeline configuration.
+- Helm chart creation and deployment.
+- Argo CD installation and configuration.
+- GitOps architecture and automated synchronization.
+- App-of-Apps pattern.
+- Multi-repository application management.
+- Kubernetes troubleshooting.
+- EKS workload health monitoring.
 
-# Describe frontend application
-kubectl describe application expense-frontend -n argocd
+## 💼 17. Interview Discussion Points
 
-# Get Argo CD pods
-kubectl get pods -n argocd
+**Q1. What is GitOps?**
 
-# Get application resources
-kubectl get all -n expense
-```
+GitOps is an operational approach where Git stores the desired state of infrastructure and applications. A controller such as Argo CD continuously reconciles the live environment with that desired state.
 
-If the Argo CD CLI is installed:
+**Q2. What is the difference between Jenkins and Argo CD?**
 
-```bash
-argocd app list
+Jenkins primarily handles CI tasks such as build, test and image publishing. Argo CD handles CD by synchronizing Kubernetes resources from Git.
 
-argocd app get expense-backend
+**Q3. Why use Helm?**
 
-argocd app get expense-frontend
+Helm packages Kubernetes resources into reusable charts and supports configurable deployments using values files.
 
-argocd app sync expense-backend
-```
+**Q4. What is App-of-Apps?**
 
-## 19. Cleanup
+It is an Argo CD pattern where a parent Application manages multiple child Applications.
 
-**Warning:** Deleting an Argo CD Application can have different effects depending on cascading deletion and finalizer configuration. Review the resources and dependencies before cleanup.
+**Q5. What happens when a developer changes the image tag in Git?**
 
-To remove the parent Application:
+Argo CD detects the updated desired state, renders the Helm chart and synchronizes the new image configuration into EKS.
 
-```bash
-kubectl delete application expense-parent -n argocd
-```
+**Q6. Does Argo CD push Docker images to ECR?**
 
-Inspect child Applications and workloads before deleting them.
+No. Jenkins or another CI system builds and publishes images. Argo CD deploys Kubernetes manifests that reference those images.
 
-To remove the Argo CD installation itself, use the official Argo CD uninstall instructions. Destroying EKS infrastructure is a separate Terraform operation.
+## 📚 18. Official Documentation
 
-## 20. Project Outcome
-
-This project demonstrates:
-
-- GitOps architecture using Argo CD.
-- App-of-Apps pattern for managing multiple applications.
-- Helm-based Kubernetes deployments.
-- AWS EKS application deployment.
-- Amazon ECR image management.
-- Jenkins CI integration.
-- Automated deployment using Git-based configuration changes.
-- Kubernetes health and sync status monitoring.
-- Troubleshooting image pull, CRD, and HPA issues.
-
-## 21. Official Documentation
-
-- Argo CD: https://argo-cd.readthedocs.io/
-- Argo CD Getting Started: https://argo-cd.readthedocs.io/en/stable/getting_started/
-- Argo CD Declarative Setup: https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/
-- Argo CD Automated Sync: https://argo-cd.readthedocs.io/en/stable/user-guide/auto_sync/
-- Argo CD Helm: https://argo-cd.readthedocs.io/en/stable/user-guide/helm/
-- Kubernetes: https://kubernetes.io/docs/
-- Amazon EKS: https://docs.aws.amazon.com/eks/
-- Amazon ECR: https://docs.aws.amazon.com/ecr/
+- [AWS EKS Documentation](https://docs.aws.amazon.com/eks/)
+- [Amazon ECR Documentation](https://docs.aws.amazon.com/ecr/)
+- [Jenkins Documentation](https://www.jenkins.io/doc/)
+- [Docker Documentation](https://docs.docker.com/)
+- [Kubernetes Documentation](https://kubernetes.io/docs/)
+- [Helm Documentation](https://helm.sh/docs/)
+- [Argo CD Documentation](https://argo-cd.readthedocs.io/)
+- [GitHub Documentation](https://docs.github.com/)
 
 ---
 
-**Project:** Expense Application  
-**Cloud:** AWS  
-**Container Orchestration:** Amazon EKS  
-**GitOps:** Argo CD  
-**Packaging:** Helm  
-**CI:** Jenkins  
-**Container Registry:** Amazon ECR  
+## 👨‍💻 Project Summary
+
+**Project:** Expense Application – End-to-End CI/CD and GitOps
+
+**Cloud Platform:** AWS
+
+**Container Orchestration:** Amazon EKS
+
+**CI Tool:** Jenkins
+
+**Container Registry:** Amazon ECR
+
+**CD / GitOps Tool:** Argo CD
+
+**Package Manager:** Helm
+
 **Source Control:** GitHub
+
+**Deployment Pattern:** App-of-Apps
+
+**Environment:** Kubernetes namespace `expense`
+
