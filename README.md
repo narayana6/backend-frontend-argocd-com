@@ -1,19 +1,15 @@
 # 🚀 Expense Application – End-to-End CI/CD & GitOps on AWS EKS
 
-<p align="center">
-  **Automated application deployment using Jenkins, Amazon ECR, Helm, Argo CD and Amazon EKS**
-</p>
+**Automated application deployment using Jenkins, Amazon ECR, Helm, Argo CD and Amazon EKS**
 
-<p align="center">
-  ![AWS](https://img.shields.io/badge/AWS-Cloud-orange?logo=amazonaws)
-  ![EKS](https://img.shields.io/badge/Amazon-EKS-FF9900?logo=amazoneks)
-  ![Docker](https://img.shields.io/badge/Docker-Containerization-2496ED?logo=docker)
-  ![Jenkins](https://img.shields.io/badge/Jenkins-CI-D24939?logo=jenkins)
-  ![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-326CE5?logo=kubernetes)
-  ![Helm](https://img.shields.io/badge/Helm-Package_Manager-0F1689?logo=helm)
-  ![Argo CD](https://img.shields.io/badge/Argo_CD-GitOps-EF7B4D?logo=argo)
-  ![GitHub](https://img.shields.io/badge/GitHub-Source_Control-181717?logo=github)
-</p>
+![AWS](https://img.shields.io/badge/AWS-Cloud-orange?logo=amazonaws)
+![EKS](https://img.shields.io/badge/Amazon-EKS-FF9900?logo=amazoneks)
+![Docker](https://img.shields.io/badge/Docker-Containerization-2496ED?logo=docker)
+![Jenkins](https://img.shields.io/badge/Jenkins-CI-D24939?logo=jenkins)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-Orchestration-326CE5?logo=kubernetes)
+![Helm](https://img.shields.io/badge/Helm-Package_Manager-0F1689?logo=helm)
+![ArgoCD](https://img.shields.io/badge/Argo_CD-GitOps-EF7B4D?logo=argo)
+![GitHub](https://img.shields.io/badge/GitHub-Source_Control-181717?logo=github)
 
 ---
 
